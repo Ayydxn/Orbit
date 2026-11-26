@@ -3,8 +3,9 @@ package me.ayydxn.orbit;
 import dev.architectury.event.events.client.ClientLifecycleEvent;
 import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.platform.Platform;
-import me.ayydxn.orbit.utils.NativeLibraryLoader;
 import me.ayydxn.orbit.utils.OrbitConstants;
+import me.ayydxn.orbit.utils.OrbitNativePlatform;
+import me.ayydxn.orbit.utils.ultralight.UltralightLibraryDownloader;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
@@ -33,13 +34,12 @@ public class OrbitMod
         this.orbitEngine = new OrbitEngine();
 		this.version = Platform.getMod(MOD_ID).getVersion();
 
-        NativeLibraryLoader.startLoading(OrbitConstants.ORBIT_DIRECTORY);
-
+        this.downloadUltralightLibraries();
         this.extractUltralightResources();
 
         ClientLifecycleEvent.CLIENT_STARTED.register(client -> this.orbitEngine.initialize());
 
-        ClientTickEvent.Client.CLIENT_POST.register(client ->
+        ClientTickEvent.CLIENT_POST.register(client ->
         {
             this.orbitEngine.update();
             this.orbitEngine.render();
@@ -75,6 +75,47 @@ public class OrbitMod
 	{
 		return this.version;
 	}
+
+    private void downloadUltralightLibraries()
+    {
+        Thread downloaderThread = new Thread(() ->
+        {
+            try
+            {
+                OrbitNativePlatform orbitNativePlatform = OrbitNativePlatform.getCurrent();
+
+                if (this.areUltralightLibrariesPresent(orbitNativePlatform))
+                    return;
+
+                UltralightLibraryDownloader.downloadAndExtract(OrbitConstants.ORBIT_DIRECTORY);
+            }
+            catch (IllegalStateException exception)
+            {
+                LOGGER.error("Unsupported platform for Ultralight libraries", exception);
+            }
+            catch (IOException exception)
+            {
+                LOGGER.error("Failed to download or extract Ultralight libraries", exception);
+            }
+            catch (Throwable throwable)
+            {
+                LOGGER.error("Unexpected failure while preparing Ultralight libraries", throwable);
+            }
+        }, "Orbit-UltralightDownloader");
+
+        downloaderThread.setDaemon(true);
+        downloaderThread.start();
+    }
+
+    private boolean areUltralightLibrariesPresent(OrbitNativePlatform nativePlatform)
+    {
+        if (!Files.exists(OrbitConstants.ORBIT_DIRECTORY))
+            return false;
+
+        return nativePlatform.getUltralightLibraryFiles().stream()
+            .map(OrbitConstants.ORBIT_DIRECTORY::resolve)
+            .allMatch(path -> Files.exists(path) && Files.isRegularFile(path));
+    }
 
     private void extractUltralightResources()
     {

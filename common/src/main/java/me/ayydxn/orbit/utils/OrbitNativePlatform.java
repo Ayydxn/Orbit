@@ -7,14 +7,14 @@ import java.util.stream.Collectors;
 
 public enum OrbitNativePlatform
 {
-	WINDOWS_X64("Windows (x64)", "windows-x64", "windows-x64", "OrbitJNIBridge.dll",
-		List.of("UltralightCore.dll", "WebCore.dll", "Ultralight.dll")),
+	WINDOWS_X64("Windows (x64)", "windows-x64", "windows-x64",
+        List.of("UltralightCore.dll", "WebCore.dll", "Ultralight.dll")),
 
-	MACOS_ARM64("macOS (Apple Silicon)", "macos-arm64", "mac-arm64", "libOrbitJNIBridge.dylib",
-		List.of("libUltralightCore.dylib", "libWebCore.dylib", "libUltralight.dylib")),
+	MACOS_ARM64("macOS (Apple Silicon)", "macos-arm64", "mac-arm64",
+        List.of("libUltralightCore.dylib", "libWebCore.dylib", "libUltralight.dylib")),
 
-	LINUX_X64("Linux (x64)", "linux-x64", "linux-x64", "libOrbitJNIBridge.so",
-		List.of("libUltralightCore.so", "libWebCore.so", "libUltralight.so"));
+	LINUX_X64("Linux (x64)", "linux-x64", "linux-x64",
+        List.of("libUltralightCore.so", "libWebCore.so", "libUltralight.so"));
 
 	private static final String SDK_DOWNLOAD_URL_FORMAT = "https://ultralig.ht/api/v1/sdk/download?platform=%s&version=%s&format=json";
 
@@ -23,16 +23,14 @@ public enum OrbitNativePlatform
 	private final String name;
 	private final String id;
 	private final String ultralightPlatformID;
-	private final String jniBridgeLibraryFileName;
-	private final List<String> ultralightLibraryFiles;
+    private final List<String> ultralightLibraryFiles;
 
-	OrbitNativePlatform(String name, String id, String ultralightPlatformID, String jniBridgeLibraryFileName, List<String> ultralightLibraryFiles)
+	OrbitNativePlatform(String name, String id, String ultralightPlatformID, List<String> ultralightLibraryFiles)
 	{
 		this.name = name;
 		this.id = id;
 		this.ultralightPlatformID = ultralightPlatformID;
-		this.jniBridgeLibraryFileName = jniBridgeLibraryFileName;
-		this.ultralightLibraryFiles = ultralightLibraryFiles;
+        this.ultralightLibraryFiles = ultralightLibraryFiles;
 	}
 
 	public static synchronized OrbitNativePlatform getCurrent()
@@ -79,12 +77,7 @@ public enum OrbitNativePlatform
 		return this.id;
 	}
 
-	public String getJNIBridgeLibraryFilename()
-	{
-		return this.jniBridgeLibraryFileName;
-	}
-
-	public List<String> getUltralightLibraryFiles()
+    public List<String> getUltralightLibraryFiles()
 	{
 		return this.ultralightLibraryFiles;
 	}

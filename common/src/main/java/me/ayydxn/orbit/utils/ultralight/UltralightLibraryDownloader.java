@@ -54,6 +54,8 @@ public final class UltralightLibraryDownloader
         {
 			Files.deleteIfExists(tempSDKFile);
         }
+
+        OrbitMod.LOGGER.info("Download and extraction complete!");
     }
 
     private static void downloadSDK(String urlString, Path destination) throws IOException

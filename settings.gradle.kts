@@ -14,4 +14,4 @@ plugins {
 
 rootProject.name = "Orbit"
 
-include("common", "fabric", "forge", "orbit-native")
+include("common", "fabric", "forge")

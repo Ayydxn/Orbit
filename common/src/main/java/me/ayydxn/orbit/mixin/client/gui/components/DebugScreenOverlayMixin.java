@@ -2,7 +2,6 @@ package me.ayydxn.orbit.mixin.client.gui.components;
 
 import com.google.common.collect.Lists;
 import me.ayydxn.orbit.OrbitMod;
-import me.ayydxn.orbit.ultralight.Ultralight;
 import me.ayydxn.orbit.utils.ultralight.UltralightMemoryUsageInfo;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,9 +18,7 @@ public class DebugScreenOverlayMixin
 	{
 		ArrayList<String> lines = Lists.newArrayList((String[]) elements);
 		lines.add("");
-		lines.add("Orbit Version: %s".formatted(OrbitMod.getInstance().getVersion()));
-		lines.add("Ultralight Version: %s".formatted(Ultralight.versionString()));
-		lines.add("WebKit Version: %s".formatted(Ultralight.webkitVersionString()));
+        lines.add("Orbit Version: %s".formatted(OrbitMod.getInstance().getVersion()));
         lines.add("");
         lines.addAll(UltralightMemoryUsageInfo.getDebugMenuLines(() -> OrbitMod.getInstance().getEngine().getRendererMemoryUsage()));
 
